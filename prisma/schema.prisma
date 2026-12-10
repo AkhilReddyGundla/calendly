@@ -98,8 +98,8 @@ model Slots {
   id          String   @id @default(cuid())
   hostId      Int
   eventTypeId Int
-  startAt     DateTime @db.Time()
-  endAt       DateTime @db.Time()
+  startAt     DateTime
+  endAt       DateTime
   duration    Int
   status      Status   @default(AVAILABLE)
   createdAt   DateTime @default(now())

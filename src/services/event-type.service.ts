@@ -4,6 +4,7 @@ import { create, listEventType as hostEventTypes, findActiveByHostIdAndSlug, get
 import { conflict, forbidden, notFound } from "../utils/api-error";
 import { nanoid } from "nanoid";
 import { getById as getUserById, } from "../repositories/user.repositry";
+import { startRegenerateHostSlotsWorkflow } from "../temporal/client";
 
 export const createEventTypes = async(hostId: number, data: CreateEventTypeDto)=>{
     const baseSlug = data.slug ?? slugify(data.title, {lower: true});
@@ -16,7 +17,8 @@ export const createEventTypes = async(hostId: number, data: CreateEventTypeDto)=
 
     const finalSlug = available ? baseSlug : `${baseSlug}-${nanoid(4)}`;
     
-    const eventType = await create(hostId, {...data, slug: finalSlug});
+    const eventType = create(hostId, {...data, slug: finalSlug});
+    await startRegenerateHostSlotsWorkflow({hostId});
     return eventType;
 }
 

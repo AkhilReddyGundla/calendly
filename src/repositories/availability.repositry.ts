@@ -9,19 +9,19 @@ export const listRulesByHost = async(hostId: number)=>{
     return availbilityRules;
 }
 
-export const getRulesByUser = async(userId: number)=>{
+export const getRulesByUser = async(hostId: number)=>{
     const availbilityRules = await prisma.availabilityRule.findMany({
-        where: {userId, isActive: true},
+        where: {hostId, isActive: true},
         orderBy: [{"weekday": "asc"}, {"startTime": "asc"}],
     })
 
     return availbilityRules;
 }
 
-export const listActiveRulesByUser = async(userId: number)=>{
+export const listActiveRulesByUser = async(hostId: number)=>{
     const activeAvailabilityRules = await prisma.availabilityRule.findMany({
         where : {
-            userId,
+            hostId,
             isActive : true, 
         }
     })
@@ -75,9 +75,9 @@ export const getExceptionsById = async(id: number)=>{
     return exception;
 }
 
-export const findExceptionsInRange = async(userId: number, startDate: Date, endDate: Date)=>{
+export const findExceptionsInRange = async(hostId: number, startDate: Date, endDate: Date)=>{
     const exceptions = await prisma.availabilityException.findMany({
-        where: {userId,
+        where: {hostId,
             date : {
                 gte: startDate,
                 lte: endDate
@@ -90,10 +90,12 @@ export const findExceptionsInRange = async(userId: number, startDate: Date, endD
 }
 
 export const createException = async(hostId: number, data: CreateAvailabilityExceptionDTO)=>{
+    const {date, ...exceptionData} = data;
     const exceptionRule = await prisma.availabilityException.create({
         data: {
             hostId,
-            ...data,
+            ...exceptionData,
+            date: new Date(`${date}T00:00:00.000Z`),
         }
     });
 
@@ -101,9 +103,13 @@ export const createException = async(hostId: number, data: CreateAvailabilityExc
 }
 
 export const updateException = async(id: number, data: UpdateAvailabilityExceptionDTO)=>{
+    const {date, ...exceptionData} = data;
     return prisma.availabilityException.update({
         where: {id},
-        data,
+        data: {
+            ...exceptionData,
+            ...(date === undefined ? {} : {date: new Date(`${date}T00:00:00.000Z`)}),
+        },
     })
 }
 

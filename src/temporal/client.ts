@@ -56,7 +56,9 @@ export const startWorkflow = async (
     }
 };
 
-export const regenerateHostSlotsWorkflow = (input: RegenerateSlotsInput)=>{
+
+// async mechanism to generate slots
+export const startRegenerateHostSlotsWorkflow = (input: RegenerateSlotsInput)=>{
     return startWorkflow(
         'regenerateHostSlotsWorkflow',
         `regenerate-host-slots-${input.hostId}-${Date.now()}`,

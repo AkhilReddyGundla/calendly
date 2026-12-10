@@ -38,7 +38,6 @@ export const getByEventTypeIDAndHost = async(hostId:number, eventTypeId: number)
 }
 
 export const create = async(hostId: number, data: CreateEventTypeDto)=>{
-   
     const eventType = await prisma.eventType.create({
         data:{
             hostId,

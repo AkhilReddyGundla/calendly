@@ -15,7 +15,7 @@ export const splitSlots = (windows: TimeWindow[], slotDuration: number, beforeBu
 
         while(cursor.plus({minutes: totalMinutes}) <= window.end){
             const slotStart = cursor.plus({minutes: beforeBuffer});
-            const slotEnd = cursor.plus({minutes: afterBuffer});
+            const slotEnd = cursor.plus({minutes: slotDuration+afterBuffer});
             slots.push({start: slotStart, end: slotEnd});
             cursor = cursor.plus({minutes: slotDuration});
         }
@@ -36,7 +36,7 @@ export const splitSlots = (windows: TimeWindow[], slotDuration: number, beforeBu
 */
 export const parseDateOnTime = (date: DateTime, time: string, timeZone: string) =>{
     const [hour, minute] = time.split(":").map(Number);
-    return date.setZone(timeZone).set({
+    return date.setZone(timeZone, {keepLocalTime: true}).set({
         hour,
         minute,
         second: 0,
@@ -109,9 +109,9 @@ export const isSlotOverlaped = (slot: TimeWindow, bookedSlots: TimeWindow[], buf
 }
 
 export enum ExceptionType{
-    "BLOCK_FULL_DAY" ,
-    "BLOCK_PARTIAL",
-    "ADD_AVAILABLE_WINDOW",
+    BLOCK_FULL_DAY = "BLOCK_FULL_DAY",
+    BLOCK_PARTIAL = "BLOCK_PARTIAL",
+    ADD_AVAILABLE_WINDOW = "ADD_AVAILABLE_WINDOW",
 }
 
 export const applyExceptionForDate = (
@@ -151,10 +151,10 @@ export const applyExceptionForDate = (
 
 
 export const windowsForWeekDayRules = (date: DateTime, startTime: string, endTime: string, weekDay:number, timeZone:string )=>{ // checks whether the passed date fall in weekday (ex: user only avaiable on mondays, it checks wheter passed date is monday or not)
-    const localDate = date.setZone(timeZone).startOf('day');
-    const luxonWeekday = weekDay === 0 ? 7 : weekDay;// luxon compatable
+    const localDate = date.setZone(timeZone, {keepLocalTime: true}).startOf('day');
 
-    if(localDate.weekday !== luxonWeekday)return [];// host is not available on that day
+    // if current day's week is not match with availability rule weekday then "Host is not available"
+    if(localDate.weekday !== weekDay){return [];}// host is not available on that day
 
     const start = parseDateOnTime(date, startTime, timeZone);
     const end = parseDateOnTime(date, endTime, timeZone);

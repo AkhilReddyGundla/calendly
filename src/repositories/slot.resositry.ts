@@ -18,7 +18,8 @@ export const getBookedSlotsForHostInRange = async(hostId: number, startDate: Dat
             startAt : {
                 gte : startDate,
                 lte: endDate,
-            }
+            },
+            status: 'RESERVED',
         }
     });
 
@@ -44,6 +45,7 @@ export const upsertAvailableSlots = async(slotsData: SlotUpsertData[]) =>{
                 startAt: slot.startAt,
                 endAt: slot.endAt,
                 duration: slot.duration,
+                status: 'AVAILABLE',
             },
             
             update: {

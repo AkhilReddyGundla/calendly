@@ -18,7 +18,7 @@ export const regenerateHostSlots = async(input: RegenerateSlotsInput)=>{
     if(!host)return;
 
     const from = input.from ? DateTime.fromISO(input.from, {zone: host.timeZone}).startOf('day') 
-                            : DateTime.now().startOf('day');
+                            : DateTime.now().setZone(host.timeZone).startOf('day');
     const to = input.to? DateTime.fromISO(input.to, {zone: host.timeZone})
                             : from.plus({days: slotGenerationDates}).endOf('day');
 
@@ -39,16 +39,16 @@ export const regenerateHostSlots = async(input: RegenerateSlotsInput)=>{
     });
 
     for(const eventType of eventTypes){
+        const validGeneratedKeys = new Set<string>();
         for(let pointer = from; pointer<=to; pointer = pointer.plus({days: 1}) ){
             const dateKey = pointer.toISODate();//convert into yyyy-mm-dd
             const currentDayExceptions = exceptions.filter((exception)=> DateTime.fromJSDate(exception.date, {zone: host.timeZone}).toISODate() === dateKey);
             
-            const validGeneratedKeys = new Set<string>();
             
             let windows: TimeWindow[] = [];
 
             for(const rule of rules){
-                // get valid windows in particular day
+                // get valid windows in particular day, compatable to luxon
                 windows.push(...windowsForWeekDayRules(pointer, rule.startTime, rule.endTime, rule.weekday, rule.timezone)); // convert elemets in availability rule into luxon compatable type
             }
 
@@ -69,13 +69,12 @@ export const regenerateHostSlots = async(input: RegenerateSlotsInput)=>{
 
 
             const slotsData: SlotUpsertData[] = [];
-
+            
             for(const slot of slots){
                 const startAt = slot.start.toUTC().toJSDate();
                 const endAt = slot.end.toUTC().toJSDate();
                 const duration = slot.end.diff(slot.start, 'minute').minutes;
-
-                const key = `${eventType.id}_${startAt.toISOString()}_${endAt.toISOString()}`;
+                const key = `${eventType.id}_${startAt.toISOString()}_${endAt.toISOString()}`; // this is cuid in DB
                 validGeneratedKeys.add(key);
                 
                 slotsData.push({
@@ -89,22 +88,18 @@ export const regenerateHostSlots = async(input: RegenerateSlotsInput)=>{
 
 
             await upsertAvailableSlots(slotsData);
-           
+        }
 
-            const futureSlots = await getFutureSlots(eventType.id, from, to); // all slots in db
-            
+        const futureSlots = await getFutureSlots(eventType.id, from, to); // all slots in db
             // Remove invalid slots
-           
             const invalidSlotIds = futureSlots.filter((slot)=>{
-                const key = `${eventType.id}_${slot.startAt.getTime()}_${slot.endAt.getTime()}`;
+                const key = `${eventType.id}_${slot.startAt.toISOString()}_${slot.endAt.toISOString()}`;
                 return !validGeneratedKeys.has(key);
             }).map(slot=>slot.id);
-
+            
             if(invalidSlotIds.length > 0){
                 await cancelSlotsByIds(invalidSlotIds)
             }
-
-        }
     }
-  
+    
 }

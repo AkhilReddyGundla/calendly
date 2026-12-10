@@ -10,7 +10,7 @@ export enum availabilityType{
 }
 
 const createAvailabilityRuleBaseSchema = z.object({
-    weekday: z.number().int().min(0).max(6),
+    weekday: z.number().int().min(0).max(7),
     startTime: z.string().regex(timeRegex, 'Start time is requried'),
     endTime: z.string().regex(timeRegex, 'End time is requried'),
     isActive: z.boolean().default(true),
@@ -27,8 +27,8 @@ export const updateAvailabilityRuleSchema = createAvailabilityRuleBaseSchema.par
 const createAvailabilityExceptionBaseSchema = z.object({
     date: z.string().regex(dateRegex, 'Date is requried'),
     type: z.enum(availabilityType, 'type is requried'),
-    startTime: z.string().regex(timeRegex, 'Start time is requried'),
-    endTime: z.string().regex(timeRegex, 'End time is requried'),
+    startTime: z.string().regex(timeRegex, 'Start time must be in HH:MM').optional(),
+    endTime: z.string().regex(timeRegex, 'End time must be in HH:MM').optional(),
     message: z.string().optional(),
     timezone: z.string().default('UTC'), 
 })
