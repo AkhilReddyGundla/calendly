@@ -2,6 +2,8 @@ import { DateTime } from "luxon";
 import { prisma } from "../config/database"
 import { EventType } from "../generated/prisma";
 import { TimeWindow } from "../utils/slot-helper";
+import { DbClient, getDbClient } from "./db-client";
+import { Prisma } from "../generated/prisma/index.js";
 
 export interface SlotUpsertData {
     hostId: number;
@@ -96,4 +98,44 @@ export const cancelSlotsByIds = async(slotIds: string[])=>{
             status: 'CANCELLED',
         }
     });
+}
+
+
+export const findSlotById = async(id: string, db: DbClient)=>{
+    const client = getDbClient(db);
+    return client.slots.findUnique({
+        where: {id},
+    });
+}
+
+export const lockForUpdates = async(id: string, db: DbClient)=>{
+    const client = getDbClient(db);
+    return client.$queryRaw<{id: string}[]> `
+        SELECT id from slots where id = ${id} FOR UPDATE
+    `
+}
+
+export const markedSlotBookedIfAvaliable = async(id: string, db: DbClient)=>{
+    const client = getDbClient(db);
+    return client.slots.updateMany({
+        where: {
+            id,
+            status: "AVAILABLE"
+        },
+        data:{
+            status: "RESERVED"
+        }
+    });
+}
+
+
+export const createBooking = async(data: Prisma.BookingsUncheckedCreateInput, db: DbClient)=>{
+    const client = getDbClient(db);
+
+    return client.bookings.create({
+        data,
+        include:{
+            slot: true,
+        }
+    })
 }

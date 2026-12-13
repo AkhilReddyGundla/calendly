@@ -23,11 +23,17 @@ export const createEventTypes = async(hostId: number, data: CreateEventTypeDto)=
 }
 
 export const deleteEventType = async(hostId: number, eventTypeId: number)=>{
-    const deletedCount = await remove(hostId, eventTypeId);
-    if(deletedCount === 0){
-        throw notFound("EventType not found");
+    const eventType = await getEventTypeById(hostId, eventTypeId);
+    if(!eventType){
+        throw notFound("Event is not found");
     }
-    return {success: true};
+    if(eventType.hostId !== hostId){
+        throw forbidden("You are not authorized to view this event");
+    }
+
+    const removedEventType = await remove(hostId, eventTypeId);
+    await startRegenerateHostSlotsWorkflow({hostId});
+    return removedEventType;
 }
 
 export const updateEventType = async(hostId: number, eventTypeId: number, data: UpdateEventTypeDto)=>{
@@ -42,7 +48,9 @@ export const updateEventType = async(hostId: number, eventTypeId: number, data: 
             throw conflict("A event-type with slug already exists");
         }
     }
-    const updatedEventType = update(hostId, eventTypeId, data);
+    const updatedEventType = await update(hostId, eventTypeId, data);
+    await startRegenerateHostSlotsWorkflow({hostId});
+
     return updatedEventType;
 }
 

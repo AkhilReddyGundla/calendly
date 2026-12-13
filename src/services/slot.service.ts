@@ -34,7 +34,7 @@ export const regenerateHostSlots = async(input: RegenerateSlotsInput)=>{
     const bookedWindows: TimeWindow[] = bookedSlots.map((slot)=>{
         return {
             start: DateTime.fromJSDate(slot.startAt, {zone: host?.timeZone}),
-            end: DateTime.fromJSDate(slot.endAt, {zone: host.timeZone}),
+            end: DateTime.fromJSDate(slot.endAt, {zone: host?.timeZone}),
         }
     });
 

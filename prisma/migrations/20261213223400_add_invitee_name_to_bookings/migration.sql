@@ -1,0 +1,5 @@
+ALTER TABLE "bookings"
+ADD COLUMN "inviteeName" TEXT NOT NULL DEFAULT '';
+
+ALTER TABLE "bookings"
+ALTER COLUMN "inviteeName" DROP DEFAULT;
