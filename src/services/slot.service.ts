@@ -14,7 +14,6 @@ export interface RegenerateSlotsInput{
 }
 
 export const regenerateHostSlots = async(input: RegenerateSlotsInput)=>{
-
     const host = await getById(input.hostId);
     if(!host)return;
 
