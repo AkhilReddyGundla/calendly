@@ -7,13 +7,19 @@ export const createBookingSchema = z.object({
     inviteeNotes: z.string().optional(),
 });
 
+export const updateBookingSchema = z.object({
+    prevSlotId: z.string(),
+    currentSlotId: z.string(),
+})
+
 const dateRegex =/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
 export const listHostBookingQuerySchema = z.object({
-    status: z.enum(['AVAILABLE', 'RESERVED', 'CANCELLED']),
+    status: z.enum(['AVAILABLE', 'RESERVED', 'CANCELLED']).optional(),
     from: z.string().regex(dateRegex, "from must be in YYYY-MM-DD format").optional(),
     to: z.string().regex(dateRegex, "to must be in YYYY-MM-DD format").optional(),
 });
 
 export type CreateBookingDTO = z.infer<typeof createBookingSchema>;
-export type ListHostBookingQuerySchema = z.infer<typeof listHostBookingQuerySchema>;
+export type ListHostBookingDTO = z.infer<typeof listHostBookingQuerySchema>;
+export type UpdateBookingDTO = z.infer<typeof updateBookingSchema>;

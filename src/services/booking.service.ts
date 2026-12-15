@@ -1,8 +1,11 @@
 import {prisma} from "../config/database.js"
-import {CreateBookingDTO} from "../dtos/booking.dto.js"
+import {CreateBookingDTO, ListHostBookingDTO} from "../dtos/booking.dto.js"
 import { Slots } from "../generated/prisma/index.js";
-import { createBooking, findSlotById, lockForUpdates, markedSlotBookedIfAvaliable } from "../repositories/slot.resositry.js";
+import { createBooking, findHostBookings } from "../repositories/bookings.repositry.js";
+import { findSlotById, lockForUpdates, markedSlotBookedIfAvaliable } from "../repositories/slot.resositry.js";
+import { startBookingConfirmationWorkflow, startRegenerateHostSlotsWorkflow } from "../temporal/client.js";
 import { badRequest, conflict, forbidden, notFound } from "../utils/api-error.js";
+import { DateTime } from "luxon";
 
 
 const validateSlotForBooking = (slot: Slots | null)=>{
@@ -21,7 +24,49 @@ const validateSlotForBooking = (slot: Slots | null)=>{
     return slot;
 }
 
+const regenerateHostSlots = async(hostId: number, slotStartAt: Date)=>{
+    const host = await prisma.user.findUnique({
+        where: {id: hostId},
+        select: {timeZone: true},
+    });
+    if (!host) {
+        throw notFound("Host is not found");
+    }
 
+    const date = DateTime.fromJSDate(slotStartAt, {zone: host.timeZone}).toFormat("yyyy-MM-dd");
+    await startRegenerateHostSlotsWorkflow({
+        hostId,
+        from: date,
+        to: date
+    })
+
+    console.log(`[BOOKING] triggering slot regeneration logic for host ${hostId} on ${date}`);
+}
+
+const formatBooking = (booking: {
+    id: number,
+    status: string,
+    slot: {startAt: Date, endAt: Date}
+})=>{
+    return {
+        booking:{
+            id: booking.id,
+            status: booking.status,
+            startAt: booking.slot.startAt.toISOString(),
+            endAt: booking.slot.endAt.toISOString(),
+        }
+    }
+}
+
+const postBookingActions = async(hostId: number, booking:{
+    id: number,
+    status: string,
+    slot:{startAt: Date, endAt: Date}
+})=>{
+    await regenerateHostSlots(hostId, booking.slot.startAt);
+    await startBookingConfirmationWorkflow(booking.id);
+    return formatBooking(booking);
+}
 
 export const createBookingPessimistically = async(userId: number, dto: CreateBookingDTO)=>{
     const booking = await prisma.$transaction(
@@ -42,7 +87,7 @@ export const createBookingPessimistically = async(userId: number, dto: CreateBoo
 
             const updated = await markedSlotBookedIfAvaliable(dto.slotId, tx);
             if (updated.count !== 1) {
-                throw conflict("Slot is no longer available");
+                throw badRequest("Slot is no longer available");
             }
 
             const data = {
@@ -50,19 +95,27 @@ export const createBookingPessimistically = async(userId: number, dto: CreateBoo
                 inviteeName: dto.inviteeName,
                 inviteeEmail: dto.inviteeEmail,
                 inviteeNotes: dto.inviteeNotes,
-                status: 'SUCCESS' as const,
+                status: 'SUCCESS',
                 hostId: isValidSlot.hostId,
                 eventTypeId: isValidSlot.eventTypeId,
                 meetLink: '',
             };
-
             return createBooking(data, tx);
         }
     )
-
-    return{
-        booking:{
-            id: booking.id
-        }
-    }
+    
+    return postBookingActions(userId, booking);
 }
+
+export const listHostBookings = async(hostId: number, dto: ListHostBookingDTO)=>{
+   const from = dto.from ? DateTime.fromISO(dto.from, {zone: 'UTC'}).startOf("day").toJSDate() : undefined;
+   const to = dto.to ? DateTime.fromISO(dto.to, {zone: "UTC"}).endOf("day").toJSDate() : undefined;
+
+   
+    const bookings = await findHostBookings(hostId, {
+        status: dto.status,
+        from,
+        to
+    });
+    return bookings;
+};

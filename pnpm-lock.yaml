@@ -38,6 +38,9 @@ importers:
       nanoid:
         specifier: ^6.0.1
         version: 6.0.1
+      nodemailer:
+        specifier: ^10.6.7
+        version: 10.6.7
       pg:
         specifier: ^8.22.0
         version: 8.22.0
@@ -1326,6 +1329,10 @@ packages:
   node-releases@2.0.65:
     resolution: {integrity: sha512-PfvofsGQ+MiOQIPkX9fU8ELUWmy5zL74CdQaph/ismKszfFkfwXaw0cGiwbwym2hT9k5+mdyl8O5WQ1MD8EHmA==}
     engines: {node: '>=18'}
+
+  nodemailer@10.6.7:
+    resolution: {integrity: sha512-oM3qCUHeOdWD7Y88IymeI/zl33dbg585hKl49e1inGhb5Z9fSOGSdrXXTCkbw6389t6Dhwf369nyF1z2tGnvLQ==}
+    engines: {node: '>=20.0.0'}
 
   object-inspect@1.13.4:
     resolution: {integrity: sha512-W67iLl4J2EXEGTbfeHCffrjDfitvLANg0UlX3wFUUSTx92KXRFegMHUVgSqE+wvhAbi4WqjGg9czysTV2Epbew==}
@@ -2935,6 +2942,8 @@ snapshots:
   nexus-rpc@0.0.3: {}
 
   node-releases@2.0.65: {}
+
+  nodemailer@10.6.7: {}
 
   object-inspect@1.13.4: {}
 

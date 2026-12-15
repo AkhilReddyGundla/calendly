@@ -45,5 +45,13 @@ services:
       - "8080:8080"
     restart: unless-stopped
   
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports: 
+      - "8025:8025" #web-interface
+      - "1025:1025" #SMTP server
+    
+
+
 volumes:
   pgdata:

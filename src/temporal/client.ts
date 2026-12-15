@@ -65,3 +65,11 @@ export const startRegenerateHostSlotsWorkflow = (input: RegenerateSlotsInput)=>{
         [input],
     )
 }
+
+export const startBookingConfirmationWorkflow = (bookingId:number)=>{
+    return startWorkflow(
+        'sendBookingConfirmationMailWorkflow',
+        `booking-confirmation-mail-${bookingId}-${Date.now()}`,
+        [bookingId]
+    )
+}

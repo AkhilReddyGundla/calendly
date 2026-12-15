@@ -14,12 +14,11 @@ export interface RegenerateSlotsInput{
 }
 
 export const regenerateHostSlots = async(input: RegenerateSlotsInput)=>{
-    const host = await getById(input.hostId);
     if(!host)return;
 
     const from = input.from ? DateTime.fromISO(input.from, {zone: host.timeZone}).startOf('day') 
                             : DateTime.now().setZone(host.timeZone).startOf('day');
-    const to = input.to? DateTime.fromISO(input.to, {zone: host.timeZone})
+    const to = input.to? DateTime.fromISO(input.to, {zone: host.timeZone}).endOf('day')
                             : from.plus({days: slotGenerationDates}).endOf('day');
 
                     
@@ -86,8 +85,8 @@ export const regenerateHostSlots = async(input: RegenerateSlotsInput)=>{
                 })
             }
 
-
             await upsertAvailableSlots(slotsData);
+
         }
 
         const futureSlots = await getFutureSlots(eventType.id, from, to); // all slots in db

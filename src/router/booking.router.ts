@@ -1,10 +1,14 @@
 import { Router } from "express";
 import { requireUserId } from "../middleware/require-user-id";
-import { validateParams } from "../middleware/validate";
-import { listHostBookingQuerySchema } from "../dtos/booking.dto";
+import { validate, validateParams, validateQuery } from "../middleware/validate";
+import { createBookingSchema, listHostBookingQuerySchema } from "../dtos/booking.dto";
+import { createBooking, listBookings } from "../controllers/booking.controller";
 
 export const bookingRouter:Router = Router();
 
 bookingRouter.use(requireUserId);
 
-bookingRouter.get('/', validateParams(listHostBookingQuerySchema), )
+
+bookingRouter.post('/', validate(createBookingSchema), createBooking);
+
+bookingRouter.get('/list', validateQuery(listHostBookingQuerySchema), listBookings);

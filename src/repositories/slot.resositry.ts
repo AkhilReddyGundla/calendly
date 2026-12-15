@@ -1,9 +1,6 @@
 import { DateTime } from "luxon";
 import { prisma } from "../config/database"
-import { EventType } from "../generated/prisma";
-import { TimeWindow } from "../utils/slot-helper";
 import { DbClient, getDbClient } from "./db-client";
-import { Prisma } from "../generated/prisma/index.js";
 
 export interface SlotUpsertData {
     hostId: number;
@@ -14,7 +11,7 @@ export interface SlotUpsertData {
   }
 
 export const getBookedSlotsForHostInRange = async(hostId: number, startDate: Date, endDate: Date)=>{
-    const bookings = await  prisma.slots.findMany({
+    const bookings = await prisma.slots.findMany({
         where :{
             hostId,
             startAt : {
@@ -32,7 +29,7 @@ export const upsertAvailableSlots = async(slotsData: SlotUpsertData[]) =>{
     if(slotsData.length === 0)return [];
 
     const operations = slotsData.map((slot) => 
-        prisma.slots.upsert({
+         prisma.slots.upsert({
             where: {
                 eventTypeId_startAt_endAt: {
                     eventTypeId: slot.eventTypeId,
@@ -74,7 +71,7 @@ export const getFutureSlots = async(eventTypeId: number, from: DateTime, to: Dat
 
 
 export const cancelSlot = async(slotId: string)=>{
-    prisma.slots.update({
+    await prisma.slots.update({
         where : {
             id: slotId
         },
@@ -88,7 +85,7 @@ export const cancelSlot = async(slotId: string)=>{
 export const cancelSlotsByIds = async(slotIds: string[])=>{
     if(slotIds.length === 0)return 0;
 
-    return prisma.slots.updateMany({
+    return await prisma.slots.updateMany({
         where: {
             id: {in: slotIds},
             status: 'AVAILABLE',
@@ -117,6 +114,7 @@ export const lockForUpdates = async(id: string, db: DbClient)=>{
 
 export const markedSlotBookedIfAvaliable = async(id: string, db: DbClient)=>{
     const client = getDbClient(db);
+
     return client.slots.updateMany({
         where: {
             id,
@@ -129,13 +127,12 @@ export const markedSlotBookedIfAvaliable = async(id: string, db: DbClient)=>{
 }
 
 
-export const createBooking = async(data: Prisma.BookingsUncheckedCreateInput, db: DbClient)=>{
-    const client = getDbClient(db);
+// export const releaseSlot = async(slotId:number, db: DbClient)=>{
+//     const client = getDbClient(db);
 
-    return client.bookings.create({
-        data,
-        include:{
-            slot: true,
-        }
-    })
-}
+//     return client.slots.update({
+//         where:{
+//             s
+//         }
+//     })
+// }
