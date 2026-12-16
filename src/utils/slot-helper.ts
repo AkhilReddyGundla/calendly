@@ -15,7 +15,7 @@ export const splitSlots = (windows: TimeWindow[], slotDuration: number, beforeBu
 
         while(cursor.plus({minutes: totalMinutes}) <= window.end){
             const slotStart = cursor.plus({minutes: beforeBuffer});
-            const slotEnd = cursor.plus({minutes: slotDuration+afterBuffer});
+            const slotEnd = slotStart.plus({minutes: slotDuration+afterBuffer});
             slots.push({start: slotStart, end: slotEnd});
             cursor = cursor.plus({minutes: slotDuration});
         }

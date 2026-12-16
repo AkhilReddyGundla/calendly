@@ -28,30 +28,37 @@ export const getBookedSlotsForHostInRange = async(hostId: number, startDate: Dat
 export const upsertAvailableSlots = async(slotsData: SlotUpsertData[]) =>{
     if(slotsData.length === 0)return [];
 
-    const operations = slotsData.map((slot) => 
-         prisma.slots.upsert({
+    const operations = slotsData.flatMap((slot) => [
+        prisma.slots.upsert({
             where: {
                 eventTypeId_startAt_endAt: {
                     eventTypeId: slot.eventTypeId,
-                    startAt : slot.startAt,
+                    startAt: slot.startAt,
                     endAt: slot.endAt,
-                }
+                },
             },
-
             create: {
                 hostId: slot.hostId,
                 eventTypeId: slot.eventTypeId,
                 startAt: slot.startAt,
                 endAt: slot.endAt,
                 duration: slot.duration,
-                status: 'AVAILABLE',
+                status: "AVAILABLE",
             },
-            
-            update: {
-                status: 'AVAILABLE'
-            }
-        })
-    );
+            update: {},
+        }),
+        prisma.slots.updateMany({
+            where: {
+                eventTypeId: slot.eventTypeId,
+                startAt: slot.startAt,
+                endAt: slot.endAt,
+                status: "CANCELLED",
+            },
+            data: {
+                status: "AVAILABLE",
+            },
+        }),
+    ]);
 
     return prisma.$transaction(operations);
 }
