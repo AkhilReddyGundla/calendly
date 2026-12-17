@@ -10,7 +10,8 @@
     "prisma:format": "npx prisma format",
     "prisma:migrate": "npx prisma migrate dev",
     "prisma:generate": "npx prisma generate",
-    "prisma:all": "npm run prisma:format && npm run prisma:migrate && npm run prisma:generate"
+    "prisma:all": "npm run prisma:format && npm run prisma:migrate && npm run prisma:generate",
+    "google:setup": "tsx src/utils/google-setup.ts"
   },
   "keywords": [],
   "author": "",
@@ -25,7 +26,7 @@
     "@temporalio/workflow": "^1.26.0",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "googleapi": "^1.0.2",
+    "googleapis": "^191.0.0",
     "luxon": "^3.7.2",
     "nanoid": "^6.0.1",
     "nodemailer": "^10.6.7",
